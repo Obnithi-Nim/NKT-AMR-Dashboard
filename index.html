@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antibiogram Dashboard - โรงพยาบาลสมเด็จพระยุพราชนครไทย</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .table-container { max-height: 600px; overflow-y: auto; }
+        th { position: sticky; top: 0; background-color: #1e3a8a; color: white; z-index: 10; }
+        .sub-th { top: 35px; background-color: #bfdbfe; color: black; z-index: 9; }
+        
+        .bg-s-excellent { background-color: #86efac; } 
+        .bg-s-good { background-color: #fde047; }      
+        .bg-s-fair { background-color: #fdba74; }      
+        .bg-s-poor { background-color: #fca5a5; }      
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+
+<div class="flex h-screen overflow-hidden">
+    <aside id="sidebar" class="w-64 bg-white border-r border-gray-200 flex flex-col p-4 overflow-y-auto shrink-0 transition-all duration-300">
+        <div class="mb-6 border-b pb-4">
+            <h1 class="text-lg font-bold text-blue-800 leading-tight">โรงพยาบาลสมเด็จพระยุพราชนครไทย</h1>
+            <p class="text-xs text-gray-500 mt-1">Antibiogram Dashboard</p>
+        </div>
+
+        <div class="space-y-4 flex-grow">
+            <div id="filter-organism">
+                <label class="block text-xs font-bold text-gray-700 mb-1">ORGANISM</label>
+                <select class="w-full border p-2 text-sm rounded bg-gray-50">
+                    <option>ทั้งหมด</option>
+                    <option>Staphylococcus aureus</option>
+                    <option>Pseudomonas aeruginosa</option>
+                    <option>Acinetobacter baumannii complex</option>
+                    <option>Acinetobacter baumannii complex (CRAB)</option>
+                    <option>Acinetobacter baumannii complex (MDR)</option>
+                    <option>Acinetobacter haemolyticus</option>
+                    <option>Acinetobacter junii</option>
+                    <option>Acinetobacter proteolyticus</option>
+                    <option>Acinetobacter radioresistens</option>
+                    <option>Aeromonas species</option>
+                    <option>Bacillus cereus group</option>
+                    <option>Bacillus spp.</option>
+                    <option>Brevibacterium casei</option>
+                    <option>Candida albicans</option>
+                    <option>Candida dubliniensis</option>
+                    <option>Candida glabrata</option>
+                    <option>Candida orthopsilosis</option>
+                    <option>Candida parapsilosis</option>
+                    <option>Candida tropicalis</option>
+                    <option>Citrobacter freundii complex</option>
+                    <option>Corynebacterium amycolatum</option>
+                    <option>Corynebacterium diphtheriae</option>
+                    <option>Corynebacterium sanguinis</option>
+                    <option>Corynebacterium spp.</option>
+                    <option>Corynebacterium striatum</option>
+                    <option>Corynebacterium urealyticum</option>
+                    <option>Cryptococcus neoformans</option>
+                    <option>Edwardsiella tarda</option>
+                    <option>Enterobacter cloacae complex</option>
+                    <option>Enterococcus casseliflavus</option>
+                    <option>Enterococcus cecorum</option>
+                    <option>Enterococcus faecalis</option>
+                    <option>Enterococcus faecium</option>
+                    <option>Enterococcus gallinarum</option>
+                    <option>Enterococcus hirae</option>
+                    <option>Escherichia coli</option>
+                    <option>Escherichia coli (CRE)</option>
+                    <option>Escherichia coli (ESBL-producing strain)</option>
+                    <option>Gardnerella vaginalis</option>
+                    <option>Gram positive bacilli</option>
+                    <option>Haemophilus parainfluenzae (B-lactamase negative)</option>
+                    <option>Klebsiella aerogenes</option>
+                    <option>Klebsiella oxytoca</option>
+                    <option>Klebsiella pneumoniae</option>
+                    <option>Klebsiella pneumoniae (CRE)</option>
+                    <option>Klebsiella pneumoniae (ESBL-producing strain)</option>
+                    <option>Klebsiella variicola</option>
+                    <option>Kurthia gibsonii</option>
+                    <option>Lactobacillus crispatus</option>
+                    <option>Lactobacillus jensenii</option>
+                    <option>Lactobacillus spp.</option>
+                    <option>Micrococcus luteus</option>
+                    <option>Mixed organisms >= 3  types</option>
+                    <option>Moraxella osloensis</option>
+                    <option>Morganella morganii</option>
+                    <option>Pichia kudriavzevii</option>
+                    <option>Priestia megaterium</option>
+                    <option>Proteus mirabilis</option>
+                    <option>Proteus spp.</option>
+                    <option>Providencia rettgeri</option>
+                    <option>Providencia stuartii</option>
+                    <option>Pseudomonas guariconensis</option>
+                    <option>Pseudomonas putida group</option>
+                    <option>Raoultella ornithinolytica</option>
+                    <option>Salmonella serogroup B</option>
+                    <option>Salmonella serogroup D,not Typhi</option>
+                    <option>Salmonella serogroup E</option>
+                    <option>Serratia marcescens</option>
+                    <option>Serratia rubidaea</option>
+                    <option>Staphylococcus aureus complex (S. argenteus)</option>
+                    <option>Staphylococcus aureus MRSA</option>
+                    <option>Staphylococcus capitis</option>
+                    <option>Staphylococcus caprae</option>
+                    <option>Staphylococcus epidermidis</option>
+                    <option>Staphylococcus haemolyticus</option>
+                    <option>Staphylococcus haemolyticus (D-Test Positive)</option>
+                    <option>Staphylococcus hominis</option>
+                    <option>Staphylococcus lugdunensis</option>
+                    <option>Staphylococcus nepalensis</option>
+                    <option>Staphylococcus pasteuri</option>
+                    <option>Staphylococcus pettenkoferi</option>
+                    <option>Staphylococcus saprophyticus</option>
+                    <option>Staphylococcus sciuri</option>
+                    <option>Staphylococcus simulans</option>
+                    <option>Staphylococcus ureilyticus</option>
+                    <option>Staphylococcus xylosus</option>
+                    <option>Stenotrophomonas maltophilia</option>
+                    <option>Streptococcus agalactiae (group B streptococcus)</option>
+                    <option>Streptococcus anginosus</option>
+                    <option>Streptococcus canis</option>
+                    <option>Streptococcus constellatus</option>
+                    <option>Streptococcus dysgalactiae</option>
+                    <option>Streptococcus mitis group</option>
+                    <option>Streptococcus pneumoniae</option>
+                    <option>Streptococcus pyogenes (group A streptococcus)</option>
+                    <option>Weissella confusa</option>
+                </select>
+            </div>
+            
+            <div id="filter-antibiotic" class="hidden">
+                <label class="block text-xs font-bold text-gray-700 mb-1">ANTIBIOTIC</label>
+                <select class="w-full border p-2 text-sm rounded bg-gray-50">
+                    <option>ทั้งหมด</option>
+                    <option>Amikacin</option>            
+                    <option>Amoxicillin/Clavulanic Acid</option>
+                    <option>Ampicillin</option>
+                    <option>Ampicillin/Sulbactam</option>
+                    <option>Biapenem</option>
+                    <option>Cefepime</option>
+                    <option>Cefotaxime</option>
+                    <option>Ceftazidime</option>
+                    <option>Ceftriaxone</option>
+                    <option>Cefuroxime</option>
+                    <option>Ciprofloxacin</option>
+                    <option>Clindamycin</option>
+                    <option>Ertapenem</option>
+                    <option>Erythromycin</option>
+                    <option>Fosfomycin</option>
+                    <option>Gentamicin</option>
+                    <option>Gentamicin 120</option>
+                    <option>Imipenem</option>
+                    <option>Levofloxacin</option>
+                    <option>Meropenem</option>
+                    <option>Minocycline</option>
+                    <option>Nitrofurantoin</option>
+                    <option>Oxacillin</option>
+                    <option>Penicillin</option>
+                    <option>Piperacillin/Tazobactam</option>
+                    <option>Sitafloxacin</option>
+                    <option>Tetracycline</option>
+                    <option>Trimethoprim/Sulfamethoxazole</option>
+                    <option>Vancomycin</option>
+                </select>
+            </div>
+
+            <div id="filter-year">
+                <label class="block text-xs font-bold text-gray-700 mb-1">YEAR</label>
+                <select class="w-full border p-2 text-sm rounded bg-gray-50">
+                    <option>ทั้งหมด</option>
+                    <option>2023</option>
+                    <option>2024</option>
+                    <option>2025</option>
+                    <option>2026</option>
+                </select>
+            </div>
+
+            <div id="filter-month">
+                <label class="block text-xs font-bold text-gray-700 mb-1">MONTH</label>
+                <select class="w-full border p-2 text-sm rounded bg-gray-50">
+                    <option>ทั้งหมด</option>
+                    <option>มกราคม</option>
+                    <option>กุมภาพันธ์</option>
+                    <option>มีนาคม</option>
+                    <option>เมษายน</option>
+                    <option>พฤษภาคม</option>
+                    <option>มิถุนายน</option>
+                    <option>กรกฎาคม</option>
+                    <option>สิงหาคม</option>
+                    <option>กันยายน</option>
+                    <option>ตุลาคม</option>
+                    <option>พฤศจิกายน</option>
+                    <option>ธันวาคม</option>
+                </select>
+            </div>
+
+            <div id="filter-age">
+                <label class="block text-xs font-bold text-gray-700 mb-1">AGE</label>
+                <select class="w-full border p-2 text-sm rounded bg-gray-50">
+                    <option>ทั้งหมด</option>
+                    <option>0-9</option>
+                    <option>10-19</option>
+                    <option>20-29</option>
+                    <option>30-39</option>
+                    <option>40-49</option>
+                    <option>50-59</option>
+                    <option>60-69</option>
+                    <option>70-79</option>
+                    <option>80-99</option>
+                </select>
+            </div>
+            <div id="filter-sex">
+                <label class="block text-xs font-bold text-gray-700 mb-1">SEX</label>
+                <select class="w-full border p-2 text-sm rounded bg-gray-50">
+                    <option>ทั้งหมด</option>
+                    <option>ชาย</option>
+                    <option>หญิง</option>
+                </select>
+            </div>
+
+            <div id="filter-specimen">
+                <label class="block text-xs font-bold text-gray-700 mb-1">SPECIMEN</label>
+                <select class="w-full border p-2 text-sm rounded bg-gray-50">
+                    <option>ทั้งหมด</option>
+                    <option>Blood</option>
+                    <option>Urine</option>
+                    <option>Pus</option>
+                    <option>Sputum</option>
+                    <option>CSF</option>
+                    <option>Ascitic Fluid</option>
+                    <option>Bile</option>
+                    <option>Pleural Fluid</option>
+                    <option>Kidney Dialysis Fluid</option>
+                    <option>Stool</option>
+                    <option>Synovial Fluid</option>
+                    <option>Tissue</option>
+                    <option>Vagina swab</option>
+                </select>
+            </div>
+            <div id="filter-ward">
+                <label class="block text-xs font-bold text-gray-700 mb-1">WARD</label>
+                <select class="w-full border p-2 text-sm rounded bg-gray-50">
+                    <option>ทั้งหมด</option>
+                    <option>OPD</option>
+                    <option>ER</option>
+                    <option>อายุรกรรม</option>
+                    <option>ศัลยกรรม</option>
+                    <option>LR</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="mt-8 space-y-2">
+            <button id="btn-prevalence" class="nav-btn w-full text-left py-2 px-4 rounded text-sm font-semibold bg-gray-800 text-white transition">Prevalence</button>
+            <button id="btn-amr-dash" class="nav-btn w-full text-left py-2 px-4 rounded text-sm border border-gray-300 hover:bg-gray-100 transition">AMR Dashboard</button>
+            <button id="btn-antibiogram" class="nav-btn w-full text-left py-2 px-4 rounded text-sm border border-gray-300 hover:bg-gray-100 transition">Antibiogram</button>
+        </div>
+    </aside>
+
+    <main class="flex-1 p-6 overflow-y-auto relative bg-gray-100">
+
+       <div class="flex items-center mb-6">
+            <button id="toggle-sidebar" class="mr-4 p-2 bg-white rounded-md shadow text-gray-600 hover:bg-blue-50 hover:text-blue-600 focus:outline-none transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button> 
+            <h2 class="text-2xl font-bold text-gray-800 mb-6" id="page-title">Prevalence of Bacterial Infection Dashboard</h2>
+        </div>
+
+        <div id="tab-prevalence" class="tab-content block space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-4 shadow-sm rounded-lg border border-gray-200">
+                    <h3 class="text-center font-bold text-sm text-gray-700 mb-2">Age</h3>
+                    <div class="h-64 pl-4"><canvas id="ageChart"></canvas></div>
+                </div>
+                <div class="bg-white p-4 shadow-sm rounded-lg border border-gray-200">
+                    <h3 class="text-center font-bold text-sm text-gray-700 mb-2">Overall Trend</h3>
+                    <div class="h-64 pl-4"><canvas id="trendPrevChart"></canvas></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-4 shadow-sm rounded-lg border border-gray-200 flex flex-col items-center">
+                    <h3 class="font-bold text-sm text-gray-700 mb-4">SEX</h3>
+                    <div class="h-48 w-full"><canvas id="sexChart"></canvas></div>
+                </div>
+                <div class="bg-white p-4 shadow-sm rounded-lg border border-gray-200 flex flex-col items-center">
+                    <h3 class="font-bold text-sm text-gray-700 mb-4">WARD</h3>
+                    <div class="h-48 w-full"><canvas id="wardChart"></canvas></div>
+                </div>
+                <div class="bg-white p-4 shadow-sm rounded-lg border border-gray-200 flex flex-col items-center">
+                    <h3 class="font-bold text-sm text-gray-700 mb-4">ORGANISMS</h3>
+                    <div class="h-48 w-full"><canvas id="orgChart"></canvas></div>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 shadow-sm rounded-lg border border-gray-200">
+                <h3 class="font-bold text-sm text-gray-700 mb-4">SPECIMEN</h3>
+                <div class="h-48 w-full"><canvas id="specimenBarChart"></canvas></div>
+            </div>
+        </div>
+
+        <div id="tab-amr-dash" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-4 shadow rounded-lg border border-gray-200">
+                    <h3 class="text-center font-bold text-sm mb-4">%R by YEAR and ANTIBIOTIC</h3>
+                    <div class="h-64"><canvas id="trendChart"></canvas></div>
+                </div>
+                <div class="bg-white p-4 shadow rounded-lg border border-gray-200">
+                    <h3 class="text-center font-bold text-sm mb-4">Percentage of RIS by Antibiotic</h3>
+                    <div class="h-64"><canvas id="risChart"></canvas></div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow border border-gray-200">
+                    <h3 class="text-md font-bold text-gray-700 text-center mb-4">Percentage of RIS by Ward Group</h3>
+                    <div class="relative h-64"><canvas id="risByWardChart"></canvas></div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow border border-gray-200">
+                    <h3 class="text-md font-bold text-gray-700 text-center mb-4">Percentage of RIS by SPECIMEN</h3>
+                    <div class="relative h-64"><canvas id="risBySpecimenChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-antibiogram" class="tab-content hidden">
+            <div class="bg-white shadow rounded-lg table-container border border-gray-300">
+                <table class="w-full text-sm text-center border-collapse">
+                    <thead>
+                        <tr>
+                            <th class="p-2 border border-gray-400 w-1/4 text-left">ANTIBIOTIC<br><span class="text-xs font-normal">Organism</span></th>
+                            <th colspan="3" class="p-2 border border-gray-400">Amikacin</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Amoxicillin/Clavulanic Acid</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Ampicillin</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Ampicillin/Sulbactam</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Biapenem</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Cefepime</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Cefotaxime</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Ceftazidime</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Ceftriaxone</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Cefuroxime</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Ciprofloxacin</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Clindamycin</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Ertapenem</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Erythromycin</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Fosfomycin</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Gentamicin</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Gentamicin 120</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Imipenem</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Levofloxacin</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Meropenem</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Minocycline</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Nitrofurantoin</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Oxacillin</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Penicillin</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Piperacillin/Tazobactam</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Sitafloxacin</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Tetracycline</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Trimethoprim/Sulfamethoxazole</th>
+                            <th colspan="3" class="p-2 border border-gray-400">Vancomycin</th>
+                        </tr>
+                        <tr>
+                            <th class="sub-th p-1 border border-gray-400 font-semibold text-left">&nbsp;</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                            <th class="sub-th p-1 border border-gray-400">Total Isolate</th><th class="sub-th p-1 border border-gray-400">Count S</th><th class="sub-th p-1 border border-gray-400">%S</th>
+                        </tr>
+                    </thead>
+                    <tbody id="antibiogram-body"></tbody>
+                </table>
+            </div>
+
+            <div class="mt-4 flex items-center justify-end space-x-2 text-xs font-semibold">
+                <span>%S</span>
+                <div class="flex items-center"><div class="w-8 h-4 bg-s-excellent border border-gray-400"></div><span class="ml-1">>90</span></div>
+                <div class="flex items-center"><div class="w-8 h-4 bg-s-good border border-gray-400"></div><span class="ml-1">76-90</span></div>
+                <div class="flex items-center"><div class="w-8 h-4 bg-s-fair border border-gray-400"></div><span class="ml-1">61-75</span></div>
+                <div class="flex items-center"><div class="w-8 h-4 bg-s-poor border border-gray-400"></div><span class="ml-1">0-60</span></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        
+        const toggleBtn = document.getElementById('toggle-sidebar');
+        const sidebar = document.getElementById('sidebar');
+
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
+                sidebar.classList.toggle('hidden');
+            });
+        }
+        
+        document.getElementById('btn-prevalence').addEventListener('click', () => switchTab('prevalence'));
+        document.getElementById('btn-amr-dash').addEventListener('click', () => switchTab('amr-dash'));
+        document.getElementById('btn-antibiogram').addEventListener('click', () => switchTab('antibiogram'));
+
+        function switchTab(tabId) {
+            // ซ่อน/แสดง เนื้อหากราฟ
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            
+            // รีเซ็ตปุ่มเมนู
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = "nav-btn w-full text-left py-2 px-4 rounded text-sm border border-gray-300 hover:bg-gray-100 transition text-gray-700";
+            });
+
+            // จัดการการซ่อน/แสดง Filters ในแถบเมนูด้านซ้าย
+            const filterAntibiotic = document.getElementById('filter-antibiotic');
+            const filterAge = document.getElementById('filter-age');
+            const filterSex = document.getElementById('filter-sex');
+            const filterMonth = document.getElementById('filter-month');
+            const filterOrganism = document.getElementById('filter-organism');
+            const filterYear = document.getElementById('filter-year');
+            const filterSpecimen = document.getElementById('filter-specimen');
+            const filterWard = document.getElementById('filter-ward');
+
+            if(tabId === 'prevalence') {
+                document.getElementById('tab-prevalence').classList.remove('hidden');
+                document.getElementById('btn-prevalence').className = "nav-btn w-full text-left py-2 px-4 rounded text-sm font-semibold bg-gray-800 text-white transition";
+                document.getElementById('page-title').innerText = "Prevalence of Bacterial Infection Dashboard";
+                
+                // โชว์ Age, Sex, Month / ซ่อน Antibiotic
+                filterAntibiotic.classList.add('hidden');
+                filterAge.classList.remove('hidden');
+                filterSex.classList.remove('hidden');
+                if(filterMonth) filterMonth.classList.remove('hidden');
+                if(filterOrganism) filterOrganism.classList.remove('hidden');
+                if(filterYear) filterYear.classList.remove('hidden');
+                if(filterSpecimen) filterSpecimen.classList.remove('hidden');
+                if(filterWard) filterWard.classList.remove('hidden');
+
+            } else if(tabId === 'amr-dash') {
+                document.getElementById('tab-amr-dash').classList.remove('hidden');
+                document.getElementById('btn-amr-dash').className = "nav-btn w-full text-left py-2 px-4 rounded text-sm font-semibold bg-gray-800 text-white transition";
+                document.getElementById('page-title').innerText = "AMR Dashboard";
+                
+                // โชว์/ซ่อน Filter ก่อน เพื่อให้มั่นใจว่าทำงานแน่นอน
+                filterAntibiotic.classList.remove('hidden');
+                filterAge.classList.add('hidden');
+                filterSex.classList.add('hidden');
+                if(filterMonth) filterMonth.classList.remove('hidden');
+                if(filterOrganism) filterOrganism.classList.remove('hidden');
+                if(filterYear) filterYear.classList.remove('hidden');
+                if(filterSpecimen) filterSpecimen.classList.remove('hidden');
+                if(filterWard) filterWard.classList.remove('hidden');
+
+                // เริ่มสร้างกราฟ
+                initAMRCharts(); 
+
+            } else if(tabId === 'antibiogram') {
+                document.getElementById('tab-antibiogram').classList.remove('hidden');
+                document.getElementById('btn-antibiogram').className = "nav-btn w-full text-left py-2 px-4 rounded text-sm font-semibold bg-gray-800 text-white transition";
+                document.getElementById('page-title').innerText = "Antibiogram";
+                
+                // ซ่อนทุก Filter ก่อน เพื่อความชัวร์
+                filterAntibiotic.classList.add('hidden');
+                filterAge.classList.add('hidden');
+                filterSex.classList.add('hidden');
+                if(filterMonth) filterMonth.classList.add('hidden');
+                if(filterOrganism) filterOrganism.classList.add('hidden');
+                if(filterYear) filterYear.classList.add('hidden');
+                if(filterSpecimen) filterSpecimen.classList.add('hidden');
+                if(filterWard) filterWard.classList.add('hidden');
+
+                // จากนั้นค่อยเริ่มวาดตาราง
+                initAntibiogramTable();
+            }
+        }
+
+        // โหลดข้อมูลเริ่มต้น (หน้า Prevalence)
+        initPrevalenceCharts();
+
+        // ------------------ โค้ดกราฟทั้งหมดเหมือนเดิม ------------------
+        let prevCharts = [];
+        function initPrevalenceCharts() {
+            Chart.defaults.font.family = "'Sarabun', 'Helvetica', 'Arial', sans-serif";
+            
+            prevCharts.forEach(c => c.destroy());
+            prevCharts = [];
+
+            const r = (base) => base.map(v => Math.max(0, Math.floor(v * (0.5 + Math.random()))));
+            const r_pct = (base) => base.map(v => v * (0.9 + Math.random()*0.2));
+
+            let ageChart = new Chart(document.getElementById('ageChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['<1', '01-04', '05-14', '15-24', '25-34', '35-44', '45-54', '55-64', '65-74', '75-84', '85+', 'Unknown'],
+                    datasets: [{ label: 'Population Count', data: r([50, 40, 45, 60, 80, 150, 280, 410, 450, 400, 190, 190]), backgroundColor: '#3b82f6' }]
+                },
+                options: { maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+
+            let trendChart = new Chart(document.getElementById('trendPrevChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: ['2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023'],
+                    datasets: [{ data: r_pct([71.97, 73.11, 72.06, 73.41, 74.20, 73.76, 73.03, 73.12, 74.10]), borderColor: '#2563eb', backgroundColor: '#2563eb', tension: 0.1, pointRadius: 4 }]
+                },
+                options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 71, max: 75, ticks: { callback: v => v + "%" } } } }
+            });
+
+            let sexChart = new Chart(document.getElementById('sexChart').getContext('2d'), {
+                type: 'pie',
+                data: { labels: ['Male', 'Female', 'Unknown'], datasets: [{ data: r([52, 43, 5]), backgroundColor: ['#60a5fa', '#f87171', '#9ca3af'] }] },
+                options: { maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+            });
+
+            let wardChart = new Chart(document.getElementById('wardChart').getContext('2d'), {
+                type: 'doughnut',
+                data: { labels: ['OPD', 'IPD', 'ICU', 'ER', 'อื่นๆ'], datasets: [{ data: r([45, 30, 12, 8, 5]), backgroundColor: ['#4ade80', '#60a5fa', '#f87171', '#fbbf24', '#a78bfa'] }] },
+                options: { maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'right' } } }
+            });
+
+            let orgChart = new Chart(document.getElementById('orgChart').getContext('2d'), {
+                type: 'doughnut',
+                data: { labels: ['E. coli', 'K. pneumoniae', 'A. baumannii', 'P. aeruginosa', 'S. aureus'], datasets: [{ data: r_pct([31.28, 23.16, 18.39, 14.34, 12.83]), backgroundColor: ['#6ee7b7', '#34d399', '#a3e635', '#facc15', '#f87171'] }] },
+                options: { maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'right' } } }
+            });
+
+            let specChart = new Chart(document.getElementById('specimenBarChart').getContext('2d'), {
+                type: 'bar',
+                data: { labels: ['Sputum', 'Urine', 'Blood', 'Pus', 'Other'], datasets: [{ label: 'Isolates', data: r([756040, 628350, 312380, 202100, 177770]), backgroundColor: '#1e3a8a' }] },
+                options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+
+            prevCharts.push(ageChart, trendChart, sexChart, wardChart, orgChart, specChart);
+        }
+
+        document.querySelectorAll('#filter-organism select, #filter-year select, #filter-month select, #filter-age select, #filter-sex select, #filter-specimen select, #filter-ward select').forEach(sel => {
+            sel.addEventListener('change', () => {
+                if(!document.getElementById('tab-prevalence').classList.contains('hidden')) {
+                    initPrevalenceCharts();
+                }
+            });
+        });
+
+        let antibiogramInitialized = false;
+        function initAntibiogramTable() {
+            if(antibiogramInitialized) return;
+            const organisms = ["Acinetobacter baumannii", "Enterococcus faecalis", "Escherichia coli", "Klebsiella pneumoniae", "Pseudomonas aeruginosa", "Staphylococcus aureus"];
+            const tbody = document.getElementById('antibiogram-body');
+            let htmlContent = '';
+            organisms.forEach(org => {
+                htmlContent += `<tr class="hover:bg-gray-50 transition border-b border-gray-300"><td class="p-2 border-r border-gray-300 text-left font-bold italic">${org}</td>`;
+                for(let i=0; i<29; i++) {
+                    if(i === 2 && (org.includes("coli") || org.includes("Klebsiella") || org.includes("Acinetobacter") || org.includes("Pseudomonas"))) {
+                        htmlContent += `<td class="p-2 border-r border-gray-300 bg-gray-200"></td><td class="p-2 border-r border-gray-300 bg-gray-200"></td><td class="p-2 border-r border-gray-400 bg-gray-200"></td>`;
+                        continue;
+                    }
+                    let total = Math.floor(Math.random() * 15000) + 500;
+                    let s_pct = Math.floor(Math.random() * 100);
+                    if(org === "Staphylococcus aureus" && i === 2) s_pct = 100;
+                    let colorClass = s_pct > 90 ? 'bg-s-excellent' : s_pct >= 76 ? 'bg-s-good' : s_pct >= 61 ? 'bg-s-fair' : 'bg-s-poor';
+                    htmlContent += `<td class="p-2 border-r border-gray-300">${total.toLocaleString()}</td><td class="p-2 border-r border-gray-300">${Math.floor(total * (s_pct / 100)).toLocaleString()}</td><td class="p-2 border-r border-gray-400 ${colorClass} font-semibold">${s_pct.toFixed(1)}%</td>`;
+                }
+                htmlContent += `</tr>`;
+            });
+            tbody.innerHTML = htmlContent;
+            antibiogramInitialized = true;
+        }
+
+        let amrChartsInitialized = false;
+        function initAMRCharts() {
+            if(amrChartsInitialized) return;
+            new Chart(document.getElementById('trendChart').getContext('2d'), { type: 'line', data: { labels: ['2018', '2019', '2020', '2021', '2022', '2023'], datasets: [{ label: 'Cefotaxime', data: [35, 38, 41, 45, 48, 51], borderColor: '#1d4ed8', fill: false, tension: 0.1 }, { label: 'Meropenem', data: [5, 6, 8, 12, 14, 16], borderColor: '#eab308', fill: false, tension: 0.1 }] }, options: { maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } } });
+            new Chart(document.getElementById('risChart').getContext('2d'), { type: 'bar', data: { labels: ['Meropenem', 'Imipenem', 'Ciprofloxacin'], datasets: [{ label: '%R', data: [14.7, 16.6, 29.8], backgroundColor: '#ef4444' }, { label: '%I', data: [0.1, 0.2, 0.2], backgroundColor: '#facc15' }, { label: '%S', data: [85.2, 83.2, 70.0], backgroundColor: '#22c55e' }] }, options: { maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true, max: 100 } } } });
+            amrChartsInitialized = true;
+        }
+        
+        // ==========================================
+        // 1. กราฟ %R by YEAR and ANTIBIOTIC (ตามภาพตัวอย่างเปลี่ยนจากกราฟเส้นเป็นกราฟแท่งแบบกลุ่ม)
+        // ==========================================
+        const ctxYear = document.getElementById('chartYearAntibiotic').getContext('2d');
+        if (ctxYear) {
+            new Chart(ctxYear, {
+                type: 'bar',
+                data: {
+                    labels: ['2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023'],
+                    datasets: [
+                        { label: 'Co-trimoxazole', data: [24, 25, 26, 25, 26, 22, 22, 21, 20], backgroundColor: '#3b82f6' },
+                    { label: 'Ceftazidime', data: [19, 20, 20, 19, 20, 19, 18, 21, 20], backgroundColor: '#1d4ed8' },
+                    { label: 'Imipenem', data: [16, 19, 17, 20, 22, 21, 22, 25, 21], backgroundColor: '#f97316' },
+                    { label: 'Meropenem', data: [18, 19, 18, 21, 22, 22, 22, 25, 22], backgroundColor: '#86198f' },
+                    { label: 'Ciprofloxacin', data: [23, 24, 24, 23, 23, 22, 22, 22, 21], backgroundColor: '#ec4899' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { min: 0, max: 30, ticks: { callback: value => value + '%' } } }
+                }
+            });
+        }
+
+        // ==========================================
+        // 2. กราฟ Percentage of RIS by Antibiotic (กราฟแท่งแบบกลุ่มแสดงค่า R, S, I)
+        // ==========================================
+        const ctxRisAnti = document.getElementById('chartRisAntibiotic').getContext('2d');
+        if (ctxRisAnti) {
+            new Chart(ctxRisAnti, {
+                type: 'bar',
+                data: {
+                    labels: ['Meropenem', 'Imipenem', 'Ciprofloxacin', 'Ertapenem', 'Co-trimoxazole'],
+                    datasets: [
+                        { label: '%R', data: [22.15, 22.14, 21.34, 8.55, 21.10], backgroundColor: '#ef4444' },
+                    { label: '%S', data: [65.04, 69.48, 29.86, 77.91, 32.35], backgroundColor: '#22c55e' },
+                    { label: '%I', data: [0.20, 0.28, 5.94, 0.12, 0.37], backgroundColor: '#eab308' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { min: 0, max: 100, ticks: { callback: value => value + '%' } } }
+                }
+            });
+        }
+
+        // ==========================================
+        // 3. กราฟ Percentage of RIS by Ward Group (กราฟแท่งแบบ Stacked ซ้อนกัน)
+        // ==========================================
+        const ctxRisWard = document.getElementById('chartRisWard').getContext('2d');
+        if (ctxRisWard) {
+            new Chart(ctxRisWard, {
+                type: 'bar',
+                data: {
+                    labels: ['in', 'out', 'other', 'icu'],
+                    datasets: [
+                        { label: '%R', data: [15.7, 11.1, 14.1, 19.8], backgroundColor: '#ef4444' },
+                        { label: '%S', data: [32.0, 34.9, 33.8, 28.0], backgroundColor: '#22c55e' },
+                        { label: '%I', data: [4.0, 5.0, 4.5, 3.5], backgroundColor: '#eab308' } // ค่าสมมติส่วนที่เหลือให้เต็ม 100%
+                        ]
+                    },
+                    options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { x: { stacked: true }, y: { stacked: true, min: 0, max: 100, ticks: { callback: value => value + '%' } } }
+                }
+            });
+        }
+
+        // ==========================================
+        // 4. กราฟ Percentage of RIS by SPECIMEN (กราฟแท่งแบบ Stacked ซ้อนกัน)
+        // ==========================================
+        const ctxRisSpecimen = document.getElementById('chartRisSpecimen').getContext('2d');
+        if (ctxRisSpecimen) {
+            new Chart(ctxRisSpecimen, {
+                type: 'bar',
+                data: {
+                    labels: ['Urine', 'Sputum', 'Blood', 'Pus', 'Tracheal'],
+                    datasets: [
+                        { label: '%R', data: [19.1, 14.0, 12.6, 14.9, 19.9], backgroundColor: '#ef4444' },
+                    { label: '%S', data: [25.9, 25.1, 27.9, 28.6, 26.6], backgroundColor: '#22c55e' },
+                    { label: '%I', data: [5.0, 4.0, 4.2, 5.1, 4.5], backgroundColor: '#eab308' } // ค่าสมมติส่วนที่เหลือให้เต็ม 100%
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { x: { stacked: true }, y: { stacked: true, min: 0, max: 100, ticks: { callback: value => value + '%' } } }
+                }
+            });
+        }
+    });
+</script>
+
+</body>
+</html>
